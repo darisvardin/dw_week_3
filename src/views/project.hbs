@@ -1,0 +1,234 @@
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>vardinisme | Full-stack Developer</title>
+    <link rel="icon" href="../assets/img/DA.png" type="image/x-icon" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+  </head>
+  <body>
+
+    <header class="navbar navbar-expand-lg bg-white sticky-top">
+      <div class="container-xl py-2">
+        <img
+          src="../assets/img/DA.png"
+          alt="logo"
+          style="height: 40px; width: 40px; margin-right: 10px;"
+        />
+        <a class="navbar-brand logo-text fw-bold" href="/">Dev</a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div
+          class="collapse navbar-collapse justify-content-end"
+          id="navbarNav"
+        >
+          <div class="navbar-nav align-items-center">
+            <a class="nav-link mx-2" href="/">Home</a>
+            <a class="nav-link mx-2 active" href="/project">My Project</a>
+            <a class="btn contact-btn ms-lg-3" href="/contact">Contact</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero-section py-5">
+      <div class="container-xl">
+        <div class="card p-4 p-lg-5">
+          <h1 class="text-center mb-4">Add My Project</h1>
+          <form action="/project" method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label for="title" class="form-label fw-bold">Project Title</label>
+              <input type="text" class="form-control" name="title" required />
+            </div>
+            <div class="row mb-3 g-3">
+              <div class="col-md-6">
+                <label for="startDate" class="form-label fw-bold">Start Date</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  name="startDate"
+                  required
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="endDate" class="form-label fw-bold">End Date</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  name="endDate"
+                  required
+                />
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="name" class="form-label fw-bold">Description</label>
+              <textarea
+                type="text"
+                class="form-control"
+                rows="5"
+                name="description"
+                required
+              > </textarea>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-bold d-block">Technologies</label>
+              <div class="row tech-checkboxes">
+                <div class="col-md-3">
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      value="Node Js"
+                      name="nodejs"
+                    />
+                    <label class="form-check-label" for="nodeJs">Node Js</label>
+                  </div>
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      value="React Js"
+                      name="reactjs"
+                    />
+                    <label class="form-check-label" for="reactJs">React Js</label>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      value="Next Js"
+                      name="nextjs"
+                    />
+                    <label class="form-check-label" for="nextJs">Next Js</label>
+                  </div>
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      value="TypeScript"
+                      name="typescript"
+                    />
+                    <label
+                      class="form-check-label"
+                      for="typeScript"
+                    >TypeScript</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="name" class="form-label fw-bold">Upload Image</label>
+              <input type="file" class="form-control" name="image" />
+            </div>
+
+            <button type="submit" class="btn btn-dark">Submit</button>
+          </form>
+        </div>
+      </div>
+
+      <hr class="my-5" />
+
+      <h2 class="text-center fw-bold mb-5">MY PROJECT</h2>
+      <div name="project-list" class="row g-4">
+        {{#if projects.length}}
+          {{#each projects}}
+            <div class="col-md-6 col-lg-4 m-2">
+              <div class="card h-100 shadow-sm border-0">
+                <img
+                  src="{{this.image}}"
+                  class="card-img-top"
+                  alt="{{this.title}}"
+                  style="height:200px;object-fit:cover;"
+                />
+                <div class="card-body d-flex flex-column">
+                  <h5 class="card-title fw-bold">{{this.title}}</h5>
+                  <p
+                    class="card-text text-muted mb-2"
+                    style="font-size:0.95rem;"
+                  >
+                    {{this.startDate}}
+                    -
+                    {{this.endDate}}
+                  </p>
+                  <p
+                    class="card-text mb-2"
+                    style="min-height:60px;"
+                  >{{this.description}}</p>
+                  <div class="mb-2">
+                    {{#if this.nodejs}}<span
+                        class="badge bg-success me-1"
+                      >Node.js</span>{{/if}}
+                    {{#if this.reactjs}}<span
+                        class="badge bg-info text-dark me-1"
+                      >React.js</span>{{/if}}
+                    {{#if this.nextjs}}<span
+                        class="badge bg-dark me-1"
+                      >Next.js</span>{{/if}}
+                    {{#if this.typescript}}<span
+                        class="badge bg-primary"
+                      >TypeScript</span>{{/if}}
+                  </div>
+                  <div class="mt-auto">
+                    <a
+                      href="/project/{{this.id}}"
+                      class="btn btn-outline-dark"
+                    >Detail</a>
+                    <form
+                      action="/project/{{this.id}}/delete"
+                      method="POST"
+                      style="display:inline;"
+                      onsubmit="return confirm('Are you sure you want to delete this project?')"
+                    >
+                      <button
+                        type="submit"
+                        class="btn btn-danger "
+                      >Delete</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {{/each}}
+        {{else}}
+          <div class="col-12 text-center text-muted">No projects yet. Add your
+            first project above!</div>
+        {{/if}}
+      </div>
+    </section>
+
+    <footer
+      class="fixed-bottom text-center py-4 text-muted border-top bg-light"
+    >
+      <p class="mb-0">&copy; 2025 vardinisme. Made with passion.</p>
+    </footer>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    ></script>
+  </body>
+</html>

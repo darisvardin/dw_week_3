@@ -1,0 +1,93 @@
+:root {
+    --primary-bg: #e2e2e6; /* Latar belakang abu-abu muda */
+    --primary-dark: #36364a; /* Warna gelap untuk tombol & teks utama */
+    --accent-color: #ff5722; /* Warna aksen (oranye/merah logo) */
+}
+
+body {
+    background-color: var(--primary-bg);
+    font-family: 'Inter', sans-serif;
+    color: #333;
+}
+
+.logo-text {
+    font-size: 1.5rem;
+    color: var(--primary-dark);
+}
+
+.contact-btn {
+    background-color: var(--primary-dark) !important;
+    color: white !important;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+.contact-btn:hover {
+    background-color: #4a4a61 !important;
+}
+
+.hero-section {
+    min-height: 80vh; 
+    padding-top: 5rem !important;
+    padding-bottom: 5rem !important;
+}
+
+.text-accent {
+    color: var(--accent-color);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    font-size: 1.1rem;
+}
+
+.hero-headline {
+    font-weight: 900; /* Ekstra tebal */
+    color: var(--primary-dark);
+}
+
+.image-placeholder {
+    width: 350px;
+    height: 350px;
+    background-color: #e0e0e0; 
+    border-radius: 50%;
+    box-shadow: 0 0 0 10px white, 0 5px 15px rgba(0, 0, 0, 0.1); 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.active {
+    font-weight: 600;
+    color: var(--primary-dark);
+}
+
+.btn-dark {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+.btn-outline-dark {
+    border-color: var(--primary-dark);
+    color: var(--primary-dark);
+}
+
+.card {
+    background: rgb(202, 202, 201);
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 30px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+
+@media (max-width: 992px) {
+    .hero-content {
+        text-align: center;
+    }
+    .d-flex.gap-3.mt-4 {
+        justify-content: center;
+    }
+    .social-icons {
+        justify-content: center;
+    }
+}
