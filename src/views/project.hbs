@@ -65,6 +65,7 @@
     </header>
 
     <section class="hero-section py-5">
+      {{#if userData}}
       <div class="container-xl">
         <div class="card p-4 p-lg-5">
           <h1 class="text-center mb-4">Add My Project</h1>
@@ -75,20 +76,20 @@
             </div>
             <div class="row mb-3 g-3">
               <div class="col-md-6">
-                <label for="startDate" class="form-label fw-bold">Start Date</label>
+                <label for="start_date" class="form-label fw-bold">Start Date</label>
                 <input
                   type="date"
                   class="form-control"
-                  name="startDate"
+                  name="start_date"
                   required
                 />
               </div>
               <div class="col-md-6">
-                <label for="endDate" class="form-label fw-bold">End Date</label>
+                <label for="end_date" class="form-label fw-bold">End Date</label>
                 <input
                   type="date"
                   class="form-control"
-                  name="endDate"
+                  name="end_date"
                   required
                 />
               </div>
@@ -112,7 +113,7 @@
                       class="form-check-input"
                       type="checkbox"
                       value="Node Js"
-                      name="nodejs"
+                      name="tech"
                     />
                     <label class="form-check-label" for="nodeJs">Node Js</label>
                   </div>
@@ -121,7 +122,7 @@
                       class="form-check-input"
                       type="checkbox"
                       value="React Js"
-                      name="reactjs"
+                      name="tech"
                     />
                     <label class="form-check-label" for="reactJs">React Js</label>
                   </div>
@@ -132,7 +133,7 @@
                       class="form-check-input"
                       type="checkbox"
                       value="Next Js"
-                      name="nextjs"
+                      name="tech"
                     />
                     <label class="form-check-label" for="nextJs">Next Js</label>
                   </div>
@@ -141,7 +142,7 @@
                       class="form-check-input"
                       type="checkbox"
                       value="TypeScript"
-                      name="typescript"
+                      name="tech"
                     />
                     <label
                       class="form-check-label"
@@ -160,73 +161,49 @@
           </form>
         </div>
       </div>
-
+      
       <hr class="my-5" />
-
+      {{/if}}
       <h2 class="text-center fw-bold mb-5">MY PROJECT</h2>
-      <div name="project-list" class="row g-4">
+      <div name="project-list" class="d-flex flex-wrap g-4 justify-content-center">
         {{#if projects.length}}
           {{#each projects}}
-            <div class="col-md-6 col-lg-4 m-2">
-              <div class="card h-100 shadow-sm border-0">
-                <img
-                  src="{{this.image}}"
-                  class="card-img-top"
-                  alt="{{this.title}}"
-                  style="height:200px;object-fit:cover;"
-                />
-                <div class="card-body d-flex flex-column">
-                  <h5 class="card-title fw-bold">{{this.title}}</h5>
-                  <p
-                    class="card-text text-muted mb-2"
-                    style="font-size:0.95rem;"
-                  >
-                    {{this.startDate}}
-                    -
-                    {{this.endDate}}
-                  </p>
-                  <p
-                    class="card-text mb-2"
-                    style="min-height:60px;"
-                  >{{this.description}}</p>
-                  <div class="mb-2">
-                    {{#if this.nodejs}}<span
-                        class="badge bg-success me-1"
-                      >Node.js</span>{{/if}}
-                    {{#if this.reactjs}}<span
-                        class="badge bg-info text-dark me-1"
-                      >React.js</span>{{/if}}
-                    {{#if this.nextjs}}<span
-                        class="badge bg-dark me-1"
-                      >Next.js</span>{{/if}}
-                    {{#if this.typescript}}<span
-                        class="badge bg-primary"
-                      >TypeScript</span>{{/if}}
+            <div class="col-12 col-sm-10 col-md-6 col-lg-4 mb-4">
+              <div class="card h-100 shadow border-0 project-card mx-auto" style="max-width: 600px; min-width: 260px; border-radius:18px; background:#f8f9fa;">
+                <div class="project-img-wrapper w-100" style="height:300px;overflow:hidden;background:#e9ecef; border-top-left-radius:18px; border-top-right-radius:18px;">
+                  <img
+                    src="{{#if this.image}}{{this.image}}{{else}}/assets/img/DA.png{{/if}}"
+                    alt="{{this.title}}"
+                    style="height:100%;width:100%;object-fit:cover;"
+                  />
+                </div>
+                <div class="card-body d-flex flex-column p-3">
+                  <h5 class="card-title fw-bold mb-1 text-center text-truncate" title="{{this.title}}">{{this.title}}</h5>
+                  <div class="small text-muted mb-2 text-center">
+                    <i class="fa-regular fa-calendar"></i>
+                    {{formatDate this.start_date}} - {{formatDate this.end_date}}
                   </div>
-                  <div class="mt-auto">
-                    <a
-                      href="/project/{{this.id}}"
-                      class="btn btn-outline-dark"
-                    >Detail</a>
-                    <form
-                      action="/project/{{this.id}}/delete"
-                      method="POST"
-                      style="display:inline;"
-                      onsubmit="return confirm('Are you sure you want to delete this project?')"
-                    >
-                      <button
-                        type="submit"
-                        class="btn btn-danger "
-                      >Delete</button>
+                  <p class="card-text mb-2 text-center" style="min-height:60px;white-space:pre-line;">{{this.description}}</p>
+                  <div class="mb-2 text-center">
+                    {{#if this.nodejs}}<span class="badge bg-success me-1 mb-1">Node.js</span>{{/if}}
+                    {{#if this.reactjs}}<span class="badge bg-info text-dark me-1 mb-1">React.js</span>{{/if}}
+                    {{#if this.nextjs}}<span class="badge bg-dark me-1 mb-1">Next.js</span>{{/if}}
+                    {{#if this.typescript}}<span class="badge bg-primary mb-1">TypeScript</span>{{/if}}
+                  </div>
+                  <div class="mt-auto pt-2 border-top" style="border-color:#e0e0e0 !important;">
+                    <a href="/project/{{this.id}}" class="btn btn-outline-dark btn-sm flex-fill">Detail</a>
+                    {{#if ../userData}}
+                    <form action="/project/{{this.id}}/delete" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this project?')">
+                      <button type="submit" class="btn btn-danger btn-sm flex-fill">Delete</button>
                     </form>
+                    {{/if}}
                   </div>
                 </div>
               </div>
             </div>
           {{/each}}
         {{else}}
-          <div class="col-12 text-center text-muted">No projects yet. Add your
-            first project above!</div>
+          <div class="col-12 text-center text-muted">No projects yet. Add your first project above!</div>
         {{/if}}
       </div>
     </section>

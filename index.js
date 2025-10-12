@@ -1,26 +1,22 @@
+import hbs from "hbs";
+import fs from "fs";
 import express from "express";
 import multer from "multer";
-import fs from "fs";
+import path from "path";
 import bcrypt from "bcrypt";
 import flash from "express-flash";
 import session from "express-session";
 import pool from "./config/db-pool.js";
-import { log } from "console";
 
 const app = express();
 const port = 3000;
 
-const uploadDir = "src/assets/uploads";
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, uploadDir);
+    cb(null, "./src/assets/uploads");
   },
   filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, uniqueSuffix + "-" + file.originalname.replace(/\s+/g, "_"));
+    cb(null, file.fieldname + Date.now() + path.extname(file.originalname));
   },
 });
 const upload = multer({ storage });
@@ -86,15 +82,6 @@ app.get("/projects", async (req, res) => {
     res.status(500).send("Database error: " + err.message);
   }
 });
-
-function deleteProject(req, res) {
-  const { id } = req.params;
-  const idx = projects.findIndex((project) => project.id == id);
-  if (idx !== -1) {
-    projects.splice(idx, 1);
-  }
-  res.redirect("/project");
-}
 
 app.listen(port, () => {
   console.log(`App listening at http://localhost:${port}`);
@@ -211,64 +198,116 @@ function logout(req, res) {
   res.redirect("/");
 }
 
+hbs.registerHelper("formatDate", function (dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  if (isNaN(d)) return dateStr;
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+  return `${day}-${month}-${year}`;
+});
+
 async function project(req, res) {
+  const query = "SELECT * FROM projects ORDER BY id DESC";
+  const result = await pool.query(query);
+
   let userData;
   if (req.session.user) {
     userData = { name: req.session.user.name, email: req.session.user.email };
   }
 
+  const projects = result.rows.map((row) => {
+    let techArr = [];
+    if (row.tech) {
+      if (Array.isArray(row.tech)) {
+        techArr = row.tech;
+      } else if (typeof row.tech === "string") {
+        try {
+          techArr = JSON.parse(row.tech);
+        } catch {
+          techArr = row.tech.split(",").map((t) => t.trim());
+        }
+      }
+    }
+    return {
+      ...row,
+      nodejs: techArr.includes("Node Js"),
+      reactjs: techArr.includes("React Js"),
+      nextjs: techArr.includes("Next Js"),
+      typescript: techArr.includes("TypeScript"),
+      image: row.image ? `/assets/uploads/${row.image}` : "",
+    };
+  });
+
   res.render("project", { projects, userData });
 }
 
-let projects = [];
+async function handleProject(req, res) {
+  let { title, start_date, end_date, description, tech } = req.body;
+  // tech pakai string
+  let techArr = [];
+  if (Array.isArray(tech)) {
+    techArr = tech;
+  } else if (typeof tech === "string") {
+    techArr = [tech];
+  }
+  const techStr = JSON.stringify(techArr);
+  const image = req.file ? req.file.filename : "";
 
-function handleProject(req, res) {
-  let {
+  const query = `INSERT INTO projects (title, start_date, end_date, description, tech, image) VALUES ($1, $2, $3, $4, $5, $6)`;
+  await pool.query(query, [
     title,
-    startDate,
-    endDate,
+    start_date,
+    end_date,
     description,
-    nodejs,
-    reactjs,
-    nextjs,
-    typescript,
-  } = req.body;
-
-  if (!title || !startDate || !endDate || !description) {
-    return res.status(400).send("All fields are required.");
-  }
-
-  const techStack = {
-    nodejs: !!nodejs,
-    reactjs: !!reactjs,
-    nextjs: !!nextjs,
-    typescript: !!typescript,
-  };
-
-  let projectImage =
-    "https://image.web.id/images/Implementasi_Error_Handler_di_Express.js_dan_Mongoose.png";
-  if (req.file) {
-    projectImage = "/assets/uploads/" + req.file.filename;
-  }
-
-  let project = {
-    id: Date.now(),
-    title: title.trim(),
-    startDate,
-    endDate,
-    description: description.trim(),
-    ...techStack,
-    image: projectImage,
-  };
-  projects.push(project);
+    techStr,
+    image,
+  ]);
   res.redirect("/project");
 }
 
-function projectDetail(req, res) {
-  let { id } = req.params;
-  let project = projects.find((project) => project.id == id);
-  if (!project) {
+async function projectDetail(req, res) {
+  const { id } = req.params;
+  const result = await pool.query("SELECT * FROM projects WHERE id = $1", [id]);
+  if (result.rows.length === 0) {
     return res.status(404).send("Project not found");
   }
+  const row = result.rows[0];
+  let techArr = [];
+  if (row.tech) {
+    try {
+      techArr = JSON.parse(row.tech);
+    } catch {
+      techArr = row.tech.split(",").map((t) => t.trim());
+    }
+  }
+  const project = {
+    ...row,
+    nodejs: techArr.includes("Node Js"),
+    reactjs: techArr.includes("React Js"),
+    nextjs: techArr.includes("Next Js"),
+    typescript: techArr.includes("TypeScript"),
+    image: row.image ? `/assets/uploads/${row.image}` : "",
+  };
   res.render("detail", { project });
+}
+
+async function deleteProject(req, res) {
+  const { id } = req.params;
+
+  const getQuery = `SELECT image FROM projects WHERE id = $1`;
+  const getResult = await pool.query(getQuery, [id]);
+  if (getResult.rows.length > 0) {
+    const imageFile = getResult.rows[0].image;
+    if (imageFile) {
+      const filePath = `src/assets/uploads/${imageFile}`;
+      fs.unlink(filePath, () => {
+        
+      });
+    }
+  }
+  const delQuery = `DELETE FROM projects WHERE id = $1`;
+  await pool.query(delQuery, [id]);
+  res.redirect("/project");
 }
